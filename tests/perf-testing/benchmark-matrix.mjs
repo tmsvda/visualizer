@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { MATRIX_OPS } from "./src/lib/array/matrixOps.js";
+import { MATRIX_OPS } from "../../src/lib/array/matrixOps.js";
 
 const matrixA = [
     [1, 2, 3, 4, 5],
@@ -40,7 +40,7 @@ for (let run = 0; run < runs; run++) {
 
     const elapsed = performance.now() - start;
     times.push(elapsed);
-    // console.log(`Run ${run + 1}: ${elapsed.toFixed(2)} ms`);
+    console.log(`Run ${run + 1}: ${elapsed.toFixed(2)} ms`);
 }
 
 times.sort((a, b) => a - b);
