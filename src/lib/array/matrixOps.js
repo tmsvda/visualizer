@@ -88,8 +88,15 @@ function multiply(a, { b } = {}) {
         });
         return { steps: rec.steps, result: null };
     }
-    const rowBand = (i) => Object.fromEntries(Array.from({ length: m }, (_, k) => [key(i, k), "row"]));
-    const colBand = (j) => Object.fromEntries(Array.from({ length: m }, (_, k) => [key(k, j), "column"]));
+
+    const rowBands = Array.from({ length: n }, (_, i) =>
+        Object.fromEntries(Array.from({ length: m }, (_, k) => [key(i, k), "row"]))
+    );
+
+    const colBands = Array.from({ length: p }, (_, j) =>
+        Object.fromEntries(Array.from({ length: m }, (_, k) => [key(k, j), "column"]))
+    );
+
     const written = {};
     rec.push({
         line: 0,
@@ -109,8 +116,8 @@ function multiply(a, { b } = {}) {
                 rec.push({
                     line: 5,
                     message: `sum += A[${i}][${k}] × B[${k}][${j}] = ${a[i][k]} × ${b[k][j]} = ${product}, so sum = ${sum}.`,
-                    a: { cells: { ...rowBand(i), [key(i, k)]: "reading" }, pointers: { i, j: k } },
-                    b: { cells: { ...colBand(j), [key(k, j)]: "reading" }, pointers: { i: k, j } },
+                    a: { cells: { ...rowBands[i], [key(i, k)]: "reading" }, pointers: { i, j: k } },
+                    b: { cells: { ...colBands[j], [key(k, j)]: "reading" }, pointers: { i: k, j } },
                     out: { cells: { ...written, [key(i, j)]: "writing" }, pointers: { i, j } },
                     vars: { i, j, k, sum, terms: terms.join(" + ") },
                 });
@@ -120,8 +127,8 @@ function multiply(a, { b } = {}) {
             rec.push({
                 line: 6,
                 message: `C[${i}][${j}] = ${terms.join(" + ")} = ${sum}.`,
-                a: { cells: rowBand(i), pointers: { i } },
-                b: { cells: colBand(j), pointers: { j } },
+                a: { cells: rowBands[i], pointers: { i } },
+                b: { cells: colBands[j], pointers: { j } },
                 out: { cells: { ...written }, pointers: { i, j } },
                 vars: { i, j, sum, terms: terms.join(" + ") },
             });
